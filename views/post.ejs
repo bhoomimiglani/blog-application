@@ -20,7 +20,9 @@
             <h1><%= post.title %></h1>
             <p style="color: var(--primary-color); margin-bottom: 2rem;">By <%= post.author ? post.author.name : 'Unknown' %></p>
             
-            <% if(post.image) { %>
+            <% if(post.image && post.image.startsWith('http')) { %>
+                <img src="<%= post.image %>" class="post-image" alt="<%= post.title %>">
+            <% } else if(post.image) { %>
                 <img src="/uploads/<%= post.image %>" class="post-image" alt="<%= post.title %>">
             <% } %>
 

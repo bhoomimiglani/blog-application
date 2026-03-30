@@ -5,6 +5,9 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const cookieParser = require("cookie-parser");
+require('dotenv').config();
+const cloudinary = require('cloudinary').v2;
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
 
 const app = express();
 
@@ -16,12 +19,20 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
-mongoose.connect("mongodb://127.0.0.1:27017/blogApp");
+mongoose.connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/blogApp");
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, "uploads"),
-  filename: (req, file, cb) =>
-    cb(null, Date.now() + path.extname(file.originalname)),
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
+});
+
+const storage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: 'blog-app-uploads',
+    allowed_formats: ['jpg', 'png', 'jpeg', 'webp', 'gif']
+  },
 });
 const upload = multer({ storage });
 
@@ -49,7 +60,7 @@ const isLoggedIn = (req, res, next) => {
   const token = req.cookies.token;
   if (!token) return res.redirect("/login");
   try {
-    req.user = jwt.verify(token, "SecretKey");
+    req.user = jwt.verify(token, process.env.JWT_SECRET || "SecretKey");
     next();
   } catch {
     res.redirect("/login");
@@ -69,7 +80,7 @@ app.post("/create", isLoggedIn, upload.single("image"), async (req, res) => {
   await Post.create({
     title: req.body.title,
     content: req.body.content,
-    image: req.file ? req.file.filename : null,
+    image: req.file ? req.file.path : null,
     author: req.user.id
   });
   res.redirect("/");
@@ -100,7 +111,7 @@ app.post("/login", async (req, res) => {
   const ok = await bcrypt.compare(req.body.password, user.password);
   if (!ok) return res.send("wrong password");
 
-  const token = jwt.sign({ id: user._id }, "SecretKey");
+  const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET || "SecretKey");
   res.cookie("token", token);
   res.redirect("/");
 });
@@ -112,7 +123,7 @@ app.get("/post/:id", async (req, res) => {
   let user = null;
   try {
     if (req.cookies.token) {
-      user = jwt.verify(req.cookies.token, "SecretKey");
+      user = jwt.verify(req.cookies.token, process.env.JWT_SECRET || "SecretKey");
     }
   } catch { }
 
@@ -148,11 +159,17 @@ app.get("/edit/:id", isLoggedIn, async (req, res) => {
   res.render("edit-post", { post });
 });
 
-app.post("/edit/:id", isLoggedIn, async (req, res) => {
-  await Post.findByIdAndUpdate(req.params.id, {
+app.post("/edit/:id", isLoggedIn, upload.single("image"), async (req, res) => {
+  const updateData = {
     title: req.body.title,
     content: req.body.content
-  });
+  };
+  
+  if (req.file) {
+    updateData.image = req.file.path;
+  }
+
+  await Post.findByIdAndUpdate(req.params.id, updateData);
 
   res.redirect("/post/" + req.params.id);
 });
@@ -177,7 +194,7 @@ app.post("/logout", (req, res) => {
   res.redirect("/");
 });
 
-app.listen(3000, () => {
-  console.log("http://localhost:3000");
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`http://localhost:${PORT}`);
 });
-// trigger nodemon restart

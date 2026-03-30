@@ -35,7 +35,9 @@
                 <% posts.forEach(p => { %>
                     <div class="post-card">
                         <div>
-                            <% if(p.image) { %>
+                            <% if(p.image && p.image.startsWith('http')) { %>
+                                <img src="<%= p.image %>" alt="Post thumbnail">
+                            <% } else if(p.image) { %>
                                 <img src="/uploads/<%= p.image %>" alt="Post thumbnail">
                             <% } %>
                             <a href="/post/<%= p._id %>" class="post-card-title"><%= p.title %></a>
