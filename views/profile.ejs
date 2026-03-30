@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Profile - Blog App</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="nav-brand">BlogApp</a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/create">Create Post</a>
+        </div>
+        <div class="nav-auth">
+            <form action="/logout" method="POST" style="margin: 0;">
+                <button type="submit" class="btn btn-danger btn-small">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h1>Your Posts</h1>
+            <a href="/create" class="btn btn-primary">Create New Post</a>
+        </div>
+
+        <% if (posts.length === 0) { %>
+            <div class="form-container text-center" style="max-width: 100%; border: 1px dashed var(--border-color); background: transparent; box-shadow: none;">
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">You haven't written any posts yet.</p>
+            </div>
+        <% } else { %>
+            <div class="posts-grid">
+                <% posts.forEach(p => { %>
+                    <div class="post-card">
+                        <div>
+                            <% if(p.image) { %>
+                                <img src="/uploads/<%= p.image %>" alt="Post thumbnail">
+                            <% } %>
+                            <a href="/post/<%= p._id %>" class="post-card-title"><%= p.title %></a>
+                            <p style="color: var(--text-secondary); margin-bottom: 1rem;"><%= p.content.substring(0, 100) %>...</p>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <a href="/post/<%= p._id %>" class="btn btn-primary btn-small" style="flex: 1; text-align: center;">View</a>
+                            <a href="/edit/<%= p._id %>" class="btn btn-danger btn-small" style="background: transparent; border-color: var(--border-color); color: var(--text-primary); text-align: center;">Edit</a>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        <% } %>
+    </div>
+</body>
+</html>

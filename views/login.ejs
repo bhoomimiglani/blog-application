@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Blog App</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="nav-brand">BlogApp</a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/register">Register</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-container">
+            <h2>Welcome Back</h2>
+            <form action="/login" method="POST">
+                <div class="form-group">
+                    <input name="email" type="email" placeholder="Email Address" required>
+                </div>
+                <div class="form-group">
+                    <input name="password" type="password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            <p class="text-center" style="margin-top: 1.5rem; color: var(--text-secondary);">
+                Don't have an account? <a href="/register">Register</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

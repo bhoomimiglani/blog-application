@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= post.title %> - Blog App</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="nav-brand">BlogApp</a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/profile">Profile</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="single-post">
+            <h1><%= post.title %></h1>
+            <p style="color: var(--primary-color); margin-bottom: 2rem;">By <%= post.author ? post.author.name : 'Unknown' %></p>
+            
+            <% if(post.image) { %>
+                <img src="/uploads/<%= post.image %>" class="post-image" alt="<%= post.title %>">
+            <% } %>
+
+            <div class="post-content">
+                <p><%= post.content %></p>
+            </div>
+
+            <% if (user && post.author && user.id == post.author._id) { %>
+            <div class="post-actions">
+                <a href="/edit/<%= post._id %>" class="btn btn-primary btn-small">Edit Post</a>
+                <form action="/delete/<%= post._id %>" method="POST" style="display:inline;">
+                    <button class="btn btn-danger btn-small">Delete Post</button>
+                </form>
+            </div>
+            <% } %>
+        </div>
+
+        <div class="comments-section">
+            <h3>Comments (<%= comments.length %>)</h3>
+            
+            <% comments.forEach(c => { %>
+            <div class="comment-card">
+                <div class="comment-content">
+                    <div class="comment-author"><%= c.user ? c.user.name : 'Unknown' %></div>
+                    <div class="comment-text"><%= c.content %></div>
+                </div>
+                <% if (user && c.user && user.id == c.user._id) { %>
+                <form action="/comment/delete/<%= c._id %>" method="POST" style="margin: 0;">
+                    <button class="btn btn-danger btn-small">Delete</button>
+                </form>
+                <% } %>
+            </div>
+            <% }) %>
+
+            <form action="/comment/<%= post._id %>" method="POST" class="comment-form">
+                <input name="content" placeholder="Write a comment..." required>
+                <button class="btn btn-primary">Post Comment</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

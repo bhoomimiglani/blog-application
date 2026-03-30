@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog App - Home</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="nav-brand">BlogApp</a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/create">Create Post</a>
+            <a href="/profile">Profile</a>
+        </div>
+        <div class="nav-auth">
+            <a href="/login" class="btn btn-primary btn-small">Login</a>
+            <a href="/register" class="btn btn-danger btn-small" style="color:var(--text-primary); border-color:var(--text-secondary)">Register</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Latest Posts</h1>
+        
+        <div class="posts-grid">
+            <% posts.forEach(p => { %>
+                <div class="post-card">
+                    <div>
+                        <% if(p.image) { %>
+                            <img src="/uploads/<%= p.image %>" alt="Post Request">
+                        <% } %>
+                        <span class="author">By <%= p.author ? p.author.name : 'Unknown' %></span>
+                        <a href="/post/<%= p._id %>" class="post-card-title"><%= p.title %></a>
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem;"><%= p.content.substring(0, 100) %>...</p>
+                    </div>
+                    <a href="/post/<%= p._id %>" class="btn btn-primary btn-small">Read More</a>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+</body>
+</html>
